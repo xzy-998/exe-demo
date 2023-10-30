@@ -77,7 +77,7 @@ app.whenReady().then(async () => {
     },
     {
       label: '项目地址', click: () => {
-        shell.openExternal('http://localhost:8080/#/battery-level/settlement');
+        shell.openExternal('https://gitee.com/kuxiao-smile/exe-demo');
       }
     },
     { type: 'separator' },
