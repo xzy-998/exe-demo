@@ -88,7 +88,7 @@ npm run start
   ##### 1 将vue-userList 删除，换成自己的Vue文件
   ##### 2 修改主进程`main.js`文件
  ``` bash
- const winURL = app.isPackaged ? `${global.__static}/index.html` : `http://localhost:8001`
+ mainWindow.loadURL('http://localhost:8001')
  // 以上示例 将http://localhost:8001修改为自己项目的启动地址，以方便开发时使用
  ```
 
