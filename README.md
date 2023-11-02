@@ -20,7 +20,7 @@
 
 **4 双击`build_unitychan_setup.bat`文件即可在`Output`生成美化后的EXE安装包，如发现安装后，执行程序没有对应文件，那么肯定是第 3 步错了，如果发现点不开，请认真看`exe`里的说明文档。**
 
-# 3 UnitySetupSkinNSIS-demo1文件（无i18n选项）
+# 3 UnitySetupSkinNSIS-demo2文件（无i18n选项）
 
 ### 3.1 打包exe安装程序
 
