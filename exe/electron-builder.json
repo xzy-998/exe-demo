@@ -1,0 +1,17 @@
+{
+  "appId": "exe-dome.example.myapp",
+  "productName": "exe-dist",
+  "directories": {
+    "output": "exe-dist" 
+  },
+  "win": {
+    "target": "nsis",
+    "icon": "./icon/icon.jpg",
+    "artifactName": "${productName} Setup ${version}.${ext}"
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": true,
+    "allowToChangeInstallationDirectory": true
+  }
+}
