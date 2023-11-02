@@ -47,19 +47,10 @@ function createWindow () {
   Menu.setApplicationMenu(menu);
 
   // 加载应用程序
-  // 判断是否为开发环境 true 生产环境  false 开发环境
-  // if (app.isPackaged) {
-  //   // 读取生产环境下的文件地址
-  //   global.__static = path.join(__dirname, '/vue-dist').replace(/\\/g, '\\\\')
-  // }
-  // 生产环境取打包后的文件路径 -- 开发环境取本地服务的启动地址
-  if (app.isPackaged) {
-    // 读取文件地址
-    mainWindow.loadFile('vue-dist/index.html')
-  } else {
-    // 读取文件url地址
-    mainWindow.loadURL('http://localhost:8001')
-  }
+  // 读取文件url地址 - 开发用
+  // mainWindow.loadURL('http://localhost:8001')
+  // 读取文件地址 - 打包用
+  mainWindow.loadFile('vue-dist/index.html')
 }
 
 //此方法将在Electron完成后调用
