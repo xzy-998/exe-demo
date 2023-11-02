@@ -49,8 +49,9 @@ function createWindow () {
   // 加载应用程序
   // 读取文件url地址 - 开发用
   // mainWindow.loadURL('http://localhost:8001')
-  // 读取文件地址 - 打包用
-  mainWindow.loadFile('vue-dist/index.html')
+  // 读取本地文件地址 - 打包用
+  global.__static = path.join(__dirname, '/vue-dist').replace(/\\/g, '\\\\')
+  mainWindow.loadURL(`${global.__static}/index.html`)  
 }
 
 //此方法将在Electron完成后调用
