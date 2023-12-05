@@ -9,7 +9,7 @@ const { execFile } = require('child_process');
 
 // 外置窗口配置模块 --
 let mainWindow
-function createWindow () {
+function createWindow() {
   // 创建窗口
   mainWindow = new BrowserWindow({
     width: 1200, // 窗口宽度
@@ -51,7 +51,7 @@ function createWindow () {
   // mainWindow.loadURL('http://localhost:8001')
   // 读取本地文件地址 - 打包用
   global.__static = path.join(__dirname, '/vue-dist').replace(/\\/g, '\\\\')
-  mainWindow.loadURL(`${global.__static}/index.html`)  
+  mainWindow.loadURL(`${global.__static}/index.html`)
 }
 
 //此方法将在Electron完成后调用
@@ -90,7 +90,7 @@ app.whenReady().then(async () => {
     mainWindow.show(); // 点击系统托盘图标时打开应用程序
   });
 
-  app.on('activate', async () => {
+  app.on('activate', () => {
     //在macOS上，当
     //dock图标被单击，并且没有其他窗口打开。
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
