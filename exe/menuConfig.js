@@ -6,12 +6,6 @@ module.exports = {
       label: '文件',
       submenu: [
         {
-          label: '新建',
-          click () {
-            createWindow() // 新建窗口
-          }
-        },
-        {
           label: '打开', accelerator: 'Ctrl+O',
           click () {
             console.log("open")
@@ -59,20 +53,6 @@ module.exports = {
           //   }
             focusedWindow.reload()
           // }
-        }
-      }, {
-        label: '切换半屏/全屏',
-        accelerator: (function () {
-          if (process.platform === 'darwin') {
-            return 'Ctrl+Command+F'
-          } else {
-            return 'F11'
-          }
-        })(),
-        click: function (item, focusedWindow) {
-          if (focusedWindow) {
-            focusedWindow.setFullScreen(!focusedWindow.isFullScreen())
-          }
         }
       }, {
         label: '切换开发者工具',
