@@ -21,15 +21,19 @@ const { contextBridge, ipcRenderer } = require("electron")
 //向渲染进程(vue)暴露一些属性和方法
 contextBridge.exposeInMainWorld('versions', {
   // 最小化 / 最小化到系统托盘
-  minimize (val) {
-    ipcRenderer.send('minimize',val)
+  minimize(val) {
+    ipcRenderer.send('minimize', val)
   },
   // 窗口最大化
-  windowStatus(){
+  windowStatus() {
     ipcRenderer.send('windowStatus')
   },
   // 关闭当前窗口
-  closeWin(){
+  closeWin() {
     ipcRenderer.send('closeWin')
   },
+  // 处理拖拽窗口事件
+  handleDragWindow(offsetX, offsetY) {
+    ipcRenderer.send('drag-window', { offsetX, offsetY })
+  }
 })
