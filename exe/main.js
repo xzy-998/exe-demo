@@ -149,3 +149,13 @@ ipcMain.on('windowStatus', (ev, val) => {
 ipcMain.on('closeWin', (ev, val) => {
   mainWindow.close();
 })
+
+// 监听渲染进程发送的拖拽窗口事件
+ipcMain.on('drag-window', (event, { offsetX, offsetY }) => {
+  const currentWindow = BrowserWindow.getFocusedWindow()
+  const currentPosition = currentWindow.getPosition()
+  const newX = currentPosition[0] + offsetX
+  const newY = currentPosition[1] + offsetY
+  currentWindow.setPosition(newX, newY)
+})
+
