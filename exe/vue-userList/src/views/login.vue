@@ -46,6 +46,9 @@
           <el-radio v-model="ruleForm.userSession" label="1">管理员</el-radio>
         </el-form-item>
         <el-form-item>
+          <el-button class="btn" type="primary" @click="message"
+            >模拟消息推送</el-button
+          >
           <el-button class="btn" type="primary" @click="addWx"
             >打开微信</el-button
           >
@@ -136,6 +139,9 @@ export default {
   created() {},
   // 组件方法
   methods: {
+    message(){
+      this.versions.reveiveMessage();
+    },
     addWx() {
       this.versions.wxBat();
     },

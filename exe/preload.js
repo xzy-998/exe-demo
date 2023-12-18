@@ -39,5 +39,9 @@ contextBridge.exposeInMainWorld('versions', {
   // 打开微信bat脚本文件 -- 如果不生效请检查bat脚本文件设置路径是否正确
   wxBat () {
     ipcRenderer.send('wxBat')
-  }
+  },
+  // 窗口闪烁效/图标闪栎
+  reveiveMessage () {
+    ipcRenderer.send('reveiveMessage')
+  },
 })
