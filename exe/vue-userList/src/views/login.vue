@@ -49,6 +49,9 @@
           <el-button class="btn" type="primary" @click="message"
             >模拟消息推送</el-button
           >
+          <el-button class="btn" type="primary" @click="messageClose"
+            >模拟消息已读</el-button
+          >
           <el-button class="btn" type="primary" @click="addWx"
             >打开微信</el-button
           >
@@ -141,6 +144,9 @@ export default {
   methods: {
     message(){
       this.versions.reveiveMessage();
+    },
+    messageClose(){
+      this.versions.reveiveMessaged();
     },
     addWx() {
       this.versions.wxBat();

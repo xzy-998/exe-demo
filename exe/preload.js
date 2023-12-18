@@ -44,4 +44,8 @@ contextBridge.exposeInMainWorld('versions', {
   reveiveMessage () {
     ipcRenderer.send('reveiveMessage')
   },
+  // 消息已读
+  reveiveMessaged () {
+    ipcRenderer.send('reveiveMessaged')
+  },
 })

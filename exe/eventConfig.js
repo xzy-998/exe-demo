@@ -4,55 +4,51 @@ const { ipcMain } = require('electron/main')
 const path = require('path')
 const { execFile } = require('child_process');
 
-let winType = false; // true 最小化/ false 最小化到系统托盘
 let tray = null; // 最小化到系统托盘
 let iconInterval = null; // 图标闪动定时器
 let iconSwitch = false // 控制图标闪动切换状态
 // 以下事件来源 preload.js
 
+// 缩小到系统托盘中
+// 设置最小化到系统托盘后的图标
+tray = new Tray(path.join(__dirname, './icon/icon.jpg'));
+
+// 设置最小化到系统托盘后的小菜单
+const contextMenu = Menu.buildFromTemplate([
+  {
+    label: '打开应用', click: () => {
+      mainWindow.show();
+    }
+  },
+  {
+    label: '项目地址', click: () => {
+      shell.openExternal('https://gitee.com/kuxiao-smile/exe-demo');
+    }
+  },
+  { type: 'separator' },
+  {
+    label: '退出', click: () => {
+      app.quit();
+    }
+  }
+]);
+// 设置最小化到系统托盘后的悬浮名
+tray.setToolTip('我的应用');
+// 系统托盘小图标点击事件
+tray.on('click', () => {
+  mainWindow.show(); // 点击系统托盘图标时打开应用程序
+});
+
+// 将设置的小菜单 加入菜单模板
+tray.setContextMenu(contextMenu);
+
 // 最小化窗口
 ipcMain.on('minimize', (ev, val) => {
-  winType = val
   // true 最小化 false 最小化到系统托盘
   if (val) {
     mainWindow.minimize();
   } else {
     mainWindow.hide();
-    // 缩小到系统托盘中
-    // 设置最小化到系统托盘后的图标
-    tray = new Tray(path.join(__dirname, './icon/icon.jpg'));
-
-    // 设置最小化到系统托盘后的小菜单
-    const contextMenu = Menu.buildFromTemplate([
-      {
-        label: '打开应用', click: () => {
-          tray.setImage(path.join(__dirname, './icon/icon.jpg'));
-          clearInterval(iconInterval)
-          mainWindow.show();
-        }
-      },
-      {
-        label: '项目地址', click: () => {
-          shell.openExternal('https://gitee.com/kuxiao-smile/exe-demo');
-        }
-      },
-      { type: 'separator' },
-      {
-        label: '退出', click: () => {
-          app.quit();
-        }
-      }
-    ]);
-    // 设置最小化到系统托盘后的悬浮名
-    tray.setToolTip('我的应用');
-    // 系统托盘小图标点击事件
-    tray.on('click', () => {
-      tray.setImage(path.join(__dirname, './icon/icon.jpg'));
-      clearInterval(iconInterval)
-      mainWindow.show(); // 点击系统托盘图标时打开应用程序
-    });
-    // 将设置的小菜单 加入菜单模板
-    tray.setContextMenu(contextMenu);
   }
 })
 
@@ -99,16 +95,23 @@ ipcMain.on('wxBat', (ev, val) => {
 
 // 窗口闪烁/图标闪栎
 ipcMain.on('reveiveMessage', (ev, val) => {
-  if (winType !== null && winType) { // 最小化窗口闪栎
-    mainWindow.flashFrame(true);
-  } else if (winType !== null && !winType) { // 最小化到系统托盘闪栎
-    iconInterval = setInterval(() => {
-      if (iconSwitch) {
-        tray.setImage(path.join(__dirname, './icon/icon.jpg'));
-      } else {
-        tray.setImage(path.join(__dirname, './icon/xxx.png'));
-      }
-      iconSwitch = !iconSwitch;
-    }, 300);
-  }
+  // 窗口闪动
+  mainWindow.flashFrame(true);
+  // 最小化系统托盘闪动
+  iconInterval = setInterval(() => {
+    if (iconSwitch) {
+      tray.setImage(path.join(__dirname, './icon/icon.jpg'));
+    } else {
+      tray.setImage(path.join(__dirname, './icon/xxx.png'));
+    }
+    iconSwitch = !iconSwitch;
+  }, 300);
+})
+
+// 消息已读
+ipcMain.on('reveiveMessaged', (ev, val) => {
+  mainWindow.flashFrame(false);
+  tray.setImage(path.join(__dirname, './icon/icon.jpg'));
+  clearInterval(iconInterval)
+  iconInterval = null
 })
