@@ -57,6 +57,8 @@ ipcMain.on('wxBat', (ev, val) => {
   });
 })
 
+
+// 缩小到系统托盘中
 let tray = null;
 // 设置最小化到系统托盘后的图标
 tray = new Tray(path.join(__dirname, './icon/icon.jpg'));
@@ -88,6 +90,3 @@ tray.on('click', () => {
 // 将设置的小菜单 加入菜单模板
 tray.setContextMenu(contextMenu);
 
-module.exports = {
-  tray
-}
