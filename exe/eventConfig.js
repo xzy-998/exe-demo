@@ -5,9 +5,9 @@ const path = require('path')
 const { execFile } = require('child_process');
 
 let winType = false; // true 最小化/ false 最小化到系统托盘
-let tray = null;
-let iconInterval = null;
-let iconSwitch = false
+let tray = null; // 最小化到系统托盘
+let iconInterval = null; // 图标闪动定时器
+let iconSwitch = false // 控制图标闪动切换状态
 // 以下事件来源 preload.js
 
 // 最小化窗口
