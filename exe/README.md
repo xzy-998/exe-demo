@@ -74,6 +74,7 @@ npm run start
   menuConfig.js // 自定义菜单文件
   electron-builder.json // nsis自定义安装配置文件
   preload.js // 向渲染程序Vue暴漏主进程的方法，使其建立通讯
+  eventConfig.js // 渲染进程跟主进程交互事件文件
   ```
 
   ### 2. Vue 文件 vue-userList
