@@ -5,7 +5,6 @@ const os = require('os');
 const { ipcMain } = require('electron/main')
 const { template, docxConfig } = require('./menuConfig');
 const { Module } = require('module');
-const { execFile } = require('child_process');
 
 // 外置窗口配置模块 --
 let mainWindow
@@ -36,7 +35,7 @@ function createWindow () {
     alwaysOnTop: false, // 指定窗口是否始终在其他窗口之上，默认为 false。
     fullscreen: false, // 指定窗口是否可以进入全屏模式，默认为 true -- 会导致最小化/半屏/关闭按钮隐藏。
     webPreferences: {
-      preload: path.join(__dirname, 'preload.js')
+      preload: path.join(__dirname, 'preload.js'),
     }
   })
 
@@ -48,53 +47,30 @@ function createWindow () {
 
   // 加载应用程序
   // 读取文件url地址 - 开发用
-  // mainWindow.loadURL('http://localhost:8001')
+  mainWindow.loadURL('http://localhost:8001')
   // 读取本地文件地址 - 打包用
-  global.__static = path.join(__dirname, '/vue-dist').replace(/\\/g, '\\\\')
-  mainWindow.loadURL(`${global.__static}/index.html`)  
+  // global.__static = path.join(__dirname, '/vue-dist').replace(/\\/g, '\\\\')
+  // mainWindow.loadURL(`${global.__static}/index.html`)
 }
 
 //此方法将在Electron完成后调用
 //初始化，并准备创建浏览器窗口。
 //某些API只能在此事件发生后使用。
 app.whenReady().then(async () => {
-  let tray = null;
-  // 设置最小化到系统托盘后的图标
-  tray = new Tray(path.join(__dirname, './icon/icon.jpg'));
-  // 设置最小化到系统托盘后的小菜单
-  const contextMenu = Menu.buildFromTemplate([
-    {
-      label: '打开应用', click: () => {
-        mainWindow.show();
-      }
-    },
-    {
-      label: '项目地址', click: () => {
-        shell.openExternal('https://gitee.com/kuxiao-smile/exe-demo');
-      }
-    },
-    { type: 'separator' },
-    {
-      label: '退出', click: () => {
-        app.quit();
-      }
-    }
-  ]);
-  // 设置最小化到系统托盘后的悬浮名
-  tray.setToolTip('我的应用');
-  // 将设置的小菜单 加入菜单模板
-  tray.setContextMenu(contextMenu);
+  // 创建窗口
   createWindow()
-  // 系统托盘小图标点击事件
-  tray.on('click', () => {
-    mainWindow.show(); // 点击系统托盘图标时打开应用程序
-  });
-
-  app.on('activate', async () => {
+    // 导出窗口事件
+    module.exports = {
+      mainWindow
+    }
+  // 引入事件配置文件
+  require('./eventConfig.js');
+  app.on('activate', () => {
     //在macOS上，当
     //dock图标被单击，并且没有其他窗口打开。
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
+
 
   // 判断是否生产环境
   // 读取本地浏览器扩展，并添加到控制台  -- 非必要不要使用，会导致浏览器本来装的扩展文件损坏
@@ -105,17 +81,6 @@ app.whenReady().then(async () => {
   //   )
   //   await session.defaultSession.loadExtension(vueDevToolsPath)
   // }
-
-  // 执行外部脚本处理文件  -- 无需要 - 可注释
-  // execFile(path.join(__dirname, '/微信多开.bat').replace(/\\/g, '\\\\'), (error, stdout, stderr) => {
-  //   if (error) {
-  //     console.error(`执行批处理文件时出错：${error.message}`);
-  //     return;
-  //   }
-  //   console.log('批处理文件执行成功');
-  //   console.log('标准输出：', stdout);
-  //   console.error('错误输出：', stderr);
-  // });
 })
 
 // 窗口全部关闭的事件
@@ -123,39 +88,4 @@ app.on('window-all-closed', function () {
   if (process.platform !== 'darwin') app.quit()
 })
 
-// 以下事件来源 preload.js
-
-// 最小化窗口
-ipcMain.on('minimize', (ev, val) => {
-  // true 最小化 false 最小化到系统托盘
-  if (val) {
-    mainWindow.minimize();
-  } else {
-    mainWindow.hide();
-  }
-})
-
-// 窗口最大化/还原窗口
-ipcMain.on('windowStatus', (ev, val) => {
-  // 判断当前窗口状态   true 最大化
-  if (mainWindow.isMaximized()) {
-    mainWindow.restore(); // 还原窗口大小
-  } else {
-    mainWindow.maximize(); // 最大化窗口
-  }
-})
-
-// 关闭当前窗口
-ipcMain.on('closeWin', (ev, val) => {
-  mainWindow.close();
-})
-
-// 监听渲染进程发送的拖拽窗口事件
-ipcMain.on('drag-window', (event, { offsetX, offsetY }) => {
-  const currentWindow = BrowserWindow.getFocusedWindow()
-  const currentPosition = currentWindow.getPosition()
-  const newX = currentPosition[0] + offsetX
-  const newY = currentPosition[1] + offsetY
-  currentWindow.setPosition(newX, newY)
-})
 

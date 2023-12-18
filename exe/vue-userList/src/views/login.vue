@@ -46,6 +46,9 @@
           <el-radio v-model="ruleForm.userSession" label="1">管理员</el-radio>
         </el-form-item>
         <el-form-item>
+          <el-button class="btn" type="primary" @click="addWx"
+            >打开微信</el-button
+          >
           <el-button class="btn" type="primary" @click="signBtn">{{
             signTX
           }}</el-button>
@@ -61,6 +64,8 @@
 <script>
 import { user, login } from "@/api/login";
 import { setItem } from "@/utils/token";
+// 来源根目录  preload.js
+const versions = window.versions; // electron 暴漏的主进程事件
 export default {
   // 组件名称
   name: "login",
@@ -77,6 +82,7 @@ export default {
       callback(new Error("两次密码不一致"));
     };
     return {
+      versions,
       loading: false,
       displayNone: false,
       signTX: "登录",
@@ -130,6 +136,9 @@ export default {
   created() {},
   // 组件方法
   methods: {
+    addWx() {
+      this.versions.wxBat();
+    },
     //   控制眼睛显示与隐藏
     open() {
       this.ople = true;
@@ -165,7 +174,7 @@ export default {
     },
     async addBtn() {
       this.$router.push("/home");
-      document
+      document;
       // if (this.addTx === "注册") {
       //   this.$refs.ruleForm.resetFields();
       //   this.addTx = "确定";
