@@ -1,10 +1,8 @@
 // Modules to control application life and create native browser window
-const { app, Menu, BrowserWindow, shell, session, contextBridge, ipcRenderer, Tray } = require('electron')
+const { app, Menu, BrowserWindow } = require('electron')
 const path = require('path')
 const os = require('os');
-const { ipcMain } = require('electron/main')
-const { template, docxConfig } = require('./menuConfig');
-const { Module } = require('module');
+const { template } = require('./menuConfig');
 
 // 外置窗口配置模块 --
 let mainWindow
@@ -47,10 +45,10 @@ function createWindow () {
 
   // 加载应用程序
   // 读取文件url地址 - 开发用
-  mainWindow.loadURL('http://localhost:8001')
+  // mainWindow.loadURL('http://localhost:8001')
   // 读取本地文件地址 - 打包用
-  // global.__static = path.join(__dirname, '/vue-dist').replace(/\\/g, '\\\\')
-  // mainWindow.loadURL(`${global.__static}/index.html`)
+  global.__static = path.join(__dirname, '/vue-dist').replace(/\\/g, '\\\\')
+  mainWindow.loadURL(`${global.__static}/index.html`)
 }
 
 //此方法将在Electron完成后调用

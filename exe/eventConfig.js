@@ -1,4 +1,4 @@
-const { Menu, BrowserWindow, Tray } = require('electron')
+const { Menu, BrowserWindow, Tray, shell } = require('electron')
 const { mainWindow } = require('./main')
 const { ipcMain } = require('electron/main')
 const path = require('path')
