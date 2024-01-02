@@ -102,6 +102,7 @@ npm run start
 
   # 5 功能添加项
   - **添加了消息提示闪栎功能，最小化状态下是闪栎，缩小到系统托盘中是图标舌头在动**
+  - **如果想在 electron 主进程使用 localstorage 那么使用这个 npm 包即可 https://www.npmjs.com/package/electron-localstorage**
 
  # 6 注意事项
  ### 6.1 localStorage 存储 终端报错问题
