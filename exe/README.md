@@ -102,3 +102,8 @@ npm run start
 
   # 5 功能添加项
   - **添加了消息提示闪栎功能，最小化状态下是闪栎，缩小到系统托盘中是图标舌头在动**
+
+ # 6 注意事项
+ ### 6.1 localStorage 存储 终端报错问题
+ - **如果项目内使用了 localStorage 存储，终端看到以下报错，是因为运行 exe 时的存储源地址与开发时存储的源地址不同导致的 -- 不会影响功能（还是能正常访问到里面的值），这个报错只会在编辑器终端出现。如果觉得不舒服，那就每次切换开发/exe生成时清除掉存储的值即可。**
+   "Request CacheStorage.requestCacheNames failed. {"code":-32602,"message":"Storage key corresponds to invalid origin"}", source: devtools://devtools/bundled/core/protocol_client/protocol_client.js (1)
