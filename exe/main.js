@@ -44,11 +44,14 @@ function createWindow () {
   Menu.setApplicationMenu(menu);
 
   // 加载应用程序
-  // 读取文件url地址 - 开发用
-  // mainWindow.loadURL('http://localhost:8001')
-  // 读取本地文件地址 - 打包用
-  global.__static = path.join(__dirname, '/vue-dist').replace(/\\/g, '\\\\')
-  mainWindow.loadURL(`${global.__static}/index.html`)
+  if (!app.isPackaged) {
+    // 读取文件url地址 - 开发用   生产环境 返回true ，否则返回false 
+    mainWindow.loadURL('http://localhost:8001')
+  } else {
+    // 读取本地文件地址 - 打包用
+    global.__static = path.join(__dirname, '/vue-dist').replace(/\\/g, '\\\\')
+    mainWindow.loadURL(`${global.__static}/index.html`)
+  }
 }
 
 //此方法将在Electron完成后调用
@@ -57,10 +60,10 @@ function createWindow () {
 app.whenReady().then(async () => {
   // 创建窗口
   createWindow()
-    // 导出窗口事件
-    module.exports = {
-      mainWindow
-    }
+  // 导出窗口事件
+  module.exports = {
+    mainWindow
+  }
   // 引入事件配置文件
   require('./eventConfig.js');
   app.on('activate', () => {
