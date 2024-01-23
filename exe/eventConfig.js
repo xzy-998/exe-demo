@@ -82,15 +82,18 @@ ipcMain.on('drag-window', (event, { offsetX, offsetY }) => {
 // 关闭当前窗口
 ipcMain.on('wxBat', (ev, val) => {
   // 执行外部脚本处理文件  -- 无需要 - 可注释
-  execFile(path.join(__dirname, '/微信多开.bat').replace(/\\/g, '\\\\'), (error, stdout, stderr) => {
-    if (error) {
-      console.error(`执行批处理文件时出错：${error.message}`);
-      return;
-    }
-    console.log('批处理文件执行成功');
-    console.log('标准输出：', stdout);
-    console.error('错误输出：', stderr);
-  });
+  // 方式一
+  shell.openPath(path.resolve() + '\\微信多开.bat');
+  // 方式二
+  // execFile(path.join(__dirname, '/微信多开.bat').replace(/\\/g, '\\\\'), (error, stdout, stderr) => {
+  //   if (error) {
+  //     console.error(`执行批处理文件时出错：${error.message}`);
+  //     return;
+  //   }
+  //   console.log('批处理文件执行成功');
+  //   console.log('标准输出：', stdout);
+  //   console.error('错误输出：', stderr);
+  // });
 })
 
 // 窗口闪烁/图标闪栎
