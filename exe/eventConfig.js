@@ -94,6 +94,12 @@ ipcMain.on('wxBat', (ev, val) => {
   //   console.log('标准输出：', stdout);
   //   console.error('错误输出：', stderr);
   // });
+  // ----------------  分割线 ------------------------
+  // 当然  上边是写死的路径或者根目录下    如果想想执行安装目录上层的文件可以这么写
+  
+  // const currentDirectory = path.resolve()  // 获取当前目录
+  // const parentDirectory = path.resolve(currentDirectory, '..'); // 获取上级目录
+  // shell.openPath(parentDirectory + '\\微信多开.bat');
 })
 
 // 窗口闪烁/图标闪栎
