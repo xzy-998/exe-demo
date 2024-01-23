@@ -9,7 +9,7 @@ const { execFile } = require('child_process');
 
 // 外置窗口配置模块 --
 let mainWindow
-function createWindow() {
+function createWindow () {
   // 创建窗口
   mainWindow = new BrowserWindow({
     width: 1200, // 窗口宽度
@@ -47,11 +47,14 @@ function createWindow() {
   Menu.setApplicationMenu(menu);
 
   // 加载应用程序
-  // 读取文件url地址 - 开发用
-  // mainWindow.loadURL('http://localhost:8001')
-  // 读取本地文件地址 - 打包用
-  global.__static = path.join(__dirname, '/vue-dist').replace(/\\/g, '\\\\')
-  mainWindow.loadURL(`${global.__static}/index.html`)
+  if (!app.isPackaged) {
+    // 读取文件url地址 - 开发用   生产环境 返回true ，否则返回false 
+    mainWindow.loadURL('http://localhost:8001')
+  } else {
+    // 读取本地文件地址 - 打包用
+    global.__static = path.join(__dirname, '/vue-dist').replace(/\\/g, '\\\\')
+    mainWindow.loadURL(`${global.__static}/index.html`)
+  }
 }
 
 //此方法将在Electron完成后调用
