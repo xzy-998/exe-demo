@@ -3,6 +3,7 @@
 - **exe 为开发文件 -- 此文件本文档不再描述，里面有对应文档说明。**
 - **UnitySetupSkinNSIS-demo1  为美化打包流程的文件（含i18n）-- 下面有专门的说明**
 - **Niuniu_NSIS_SetupSkin-demo2 为美化打包流程的文件（不含i18n）-- 下面有专门的说明**
+- **electron-quick-start 为基础模板**
 
 #  2 UnitySetupSkinNSIS-demo1文件 （有i18n选项）
 
