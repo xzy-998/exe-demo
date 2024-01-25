@@ -67,18 +67,6 @@ ipcMain.on('closeWin', (ev, val) => {
   mainWindow.close();
 })
 
-// 监听渲染进程发送的拖拽窗口事件
-ipcMain.on('drag-window', (event, { offsetX, offsetY }) => {
-  // 获取当前焦点的窗口对象
-  const currentWindow = BrowserWindow.getFocusedWindow()
-  // 获取当前窗口的位置
-  const currentPosition = currentWindow.getPosition()
-  const newX = currentPosition[0] + offsetX
-  const newY = currentPosition[1] + offsetY
-  // 设置窗口的新位置，将窗口移动到新的坐标位置
-  currentWindow.setPosition(newX, newY)
-})
-
 // 关闭当前窗口
 ipcMain.on('wxBat', (ev, val) => {
   // 执行外部脚本处理文件  -- 无需要 - 可注释

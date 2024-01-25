@@ -32,10 +32,6 @@ contextBridge.exposeInMainWorld('versions', {
   closeWin () {
     ipcRenderer.send('closeWin')
   },
-  // 处理拖拽窗口事件
-  handleDragWindow (offsetX, offsetY) {
-    ipcRenderer.send('drag-window', { offsetX, offsetY })
-  },
   // 打开微信bat脚本文件 -- 如果不生效请检查bat脚本文件设置路径是否正确
   wxBat () {
     ipcRenderer.send('wxBat')
