@@ -32,8 +32,4 @@ contextBridge.exposeInMainWorld('versions', {
   closeWin() {
     ipcRenderer.send('closeWin')
   },
-  // 处理拖拽窗口事件
-  handleDragWindow(offsetX, offsetY) {
-    ipcRenderer.send('drag-window', { offsetX, offsetY })
-  }
 })
