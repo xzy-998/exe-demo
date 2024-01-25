@@ -47,6 +47,7 @@ export default {
 .header {
   background-color: pink;
   text-align: right;
+  // 鼠标拖拽
   -webkit-app-region: drag;
   span {
     padding: 5px 0;
@@ -56,6 +57,7 @@ export default {
   }
 }
 .no-drag {
+  // 禁止拖拽
   -webkit-app-region: no-drag;
 }
 </style>
