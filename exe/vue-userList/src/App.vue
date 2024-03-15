@@ -17,12 +17,32 @@ export default {
     // new devPixelRatio().init(); // 初始化页面比例
   },
    mounted() {
-	autofit.init({
-        designHeight: 1080,
-        designWidth: 1920,
-        renderDom:"#app",
-        resize: true
-    },false) // 可关闭控制台运行提示输出
+    window.onresize = () => {
+      return (() => {
+        this.$nextTick(() => {
+          setScale();
+        });
+      })();
+    };
+
+    function setScale() {
+      let designWidth = 1920; //设计稿的宽度，根据实际项目调整
+      let designHeight = document.documentElement.clientHeight; //设计稿的高度，根据实际项目调整
+      let dom = document.querySelector("#app");
+      if (dom) {
+        dom.style.transform = `scale(${
+          document.documentElement.clientWidth / designWidth
+        }, ${document.documentElement.clientHeight / designHeight})`;
+        dom.style.transformOrigin = "left top";
+        dom.style.width = "1920px";
+        dom.style.height = `${document.documentElement.clientHeight}` + "px";
+      } else {
+        setTimeout(() => {
+          setScale();
+        }, 500);
+      }
+    }
+    setScale();
   },
 };
 </script>
