@@ -7,7 +7,6 @@
 
 <script>
 import devPixelRatio from "@/utils/devicePixelRatio.js";
-import autofit from 'autofit.js'
 import headers from "./header.vue";
 export default {
   components: {
