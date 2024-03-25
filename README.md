@@ -1,3 +1,32 @@
+# 0 检查镜像源设置
+
+- electron 有可能存在下载包失败 / 打包时候报下载资源 404、证书失效等等错误，此时需检查`npm`配置
+
+``` javascript
+npm config get
+```
+- 找到以下区域，查看镜像源配置是否正确
+```javascript
+
+disturl = "https://registry.npmmirror.com/-/binary/node"
+
+electron_mirror = "https://registry.npmmirror.com/-/binary/electron/"
+
+ELECTRON_MIRROR = "https://registry.npmmirror.com/-/binary/electron/"
+
+registry = "https://registry.npmmirror.com/"
+
+strict-ssl = false
+```
+- 如果不正确，使用以下方式进行单独修改
+```javascript
+npm config set disturl=https://registry.npmmirror.com/-/binary/node
+
+npm config set electron_mirror=https://registry.npmmirror.com/-/binary/electron/
+
+npm config set ELECTRON_MIRROR=https://registry.npmmirror.com/-/binary/electron/
+```
+
 # 1 文件描述
 
 - **exe 为开发文件 -- 此文件本文档不再描述，里面有对应文档说明。**
