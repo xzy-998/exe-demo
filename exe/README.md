@@ -1,4 +1,34 @@
 - 一切均已内置好，只想体验，直接去看第4步即可
+# 0 文件目录
+```javascript
+|-- exe
+|-- .gitignore
+|-- auto-update.js // 自动更新配置
+|-- dev-update.yml // 开发环境启用自动更新配置文件
+|-- directoryList.md
+|-- electron-builder.json // 自定义安装方式，打包配置文件
+|-- eventConfig.js // electron 主进程与渲染进程，交互文件
+|-- index.html
+|-- LICENSE.md
+|-- main.js 
+|-- menuConfig.js // 自定义菜单 - 已弃用
+|-- npminstall-debug.log
+|-- package-lock.json
+|-- package.json
+|-- preload.js // 预加载脚本 - 暴漏主进程方法
+|-- README.md
+|-- renderer.js
+|-- styles.css
+|-- 微信多开.bat
+|-- vue-userList
+    |-- src
+        |-- header.vue // 与主进程交互菜单
+|-- icon
+    |-- icon.ico
+    |-- icon.jpg
+    |-- xxx.png
+```
+
 # 1 模板来源与启动命令
 ### 1.1 模板来源
 ``` bash
