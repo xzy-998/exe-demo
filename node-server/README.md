@@ -23,4 +23,4 @@ node .\app.js
 # 4 检查服务是否启动成功
 - 打开浏览器，在网址栏输入 http://localhost:8091/packages/win/   看到以下页面就代表启动完毕
 
-![f6b20d905381d0fb64eff2445320f29](D:\实验项目\exe-demo\node-server\f6b20d905381d0fb64eff2445320f29.png)
+![f6b20d905381d0fb64eff2445320f29](./f6b20d905381d0fb64eff2445320f29.png)
