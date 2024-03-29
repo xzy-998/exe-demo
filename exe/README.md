@@ -144,6 +144,7 @@ npm run start
     updaterCacheDirName: dev-updater // 下载的安装包存放路径  C:\Users\xxx\AppData\Local\dev-updater
     url: "http://localhost:8091/packages/win/" // 自动更新文件存放地址 - 具体请看 node-server 文件文档
     ```
+    
     ```javascript
     // main.js  解开这段代码的注释
       if (!app.isPackaged) { 
@@ -152,6 +153,7 @@ npm run start
         }); 
       }
     ```
+
     ```javascript
     // auto-update.js 解开这段代码的注释
     autoUpdater.updateConfigPath = path.join(__dirname, "./dev-update.yml")
