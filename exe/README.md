@@ -137,30 +137,32 @@ npm run start
    - **启动与 exe (本文件) 平级目录的 node-server 文件， node-server 文件内有专门的使用文档，请按文档说明进行配置**
    ## 5.2 通过配置，使开发环境支持自动更新
    - **开发环境原则上是不支持自动更新的，可通过以下配置使其支持：**
-    ### 5.2.1 按顺序找到以下文件
-    ```javascript
-    // dev-update.yml
-    provider: generic
-    updaterCacheDirName: dev-updater // 下载的安装包存放路径  C:\Users\xxx\AppData\Local\dev-updater
-    url: "http://localhost:8091/packages/win/" // 自动更新文件存放地址 - 具体请看 node-server 文件文档
-    ```
-    
-    ```javascript
-    // main.js  解开这段代码的注释
-      if (!app.isPackaged) { 
-        Object.defineProperty(app, 'isPackaged', { 
-          get: () => true, 
-        }); 
-      }
-    ```
+### 5.2.1 按顺序找到以下文件
 
-    ```javascript
-    // auto-update.js 解开这段代码的注释
-    autoUpdater.updateConfigPath = path.join(__dirname, "./dev-update.yml")
-    ```
-    - **此时如果本地版本小于自动更新服务存放的版本就会触发自动更新**
-    - **版本由 package.json中的  version  属性控制**
+
+```javascript
+// dev-update.yml
+provider: generic
+updaterCacheDirName: dev-updater // 下载的安装包存放路径  C:\Users\xxx\AppData\Local\dev-updater
+url: "http://localhost:8091/packages/win/" // 自动更新文件存放地址 - 具体请看 node-server 文件文档
+```
+```javascript
+// main.js  解开这段代码的注释
+  if (!app.isPackaged) { 
+    Object.defineProperty(app, 'isPackaged', { 
+      get: () => true, 
+    }); 
+  }
+```
+```javascript
+// auto-update.js 解开这段代码的注释
+autoUpdater.updateConfigPath = path.join(__dirname, "./dev-update.yml")
+```
+- **此时如果本地版本小于自动更新服务存放的版本就会触发自动更新**
+- **版本由 package.json中的  version  属性控制**
+
   # 6 功能添加项
+
   - **添加了消息提示闪栎功能，最小化状态下是闪栎，缩小到系统托盘中是图标舌头在动**
   - **如果想在 electron 主进程使用 localstorage 那么使用这个 npm 包即可 https://www.npmjs.com/package/electron-localstorage**
 
