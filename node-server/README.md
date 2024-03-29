@@ -1,10 +1,12 @@
 # 1 目录结构
 |-- node-server
-    |-- .gitignore
-    |-- app.js // 微服务
-    |-- package.json
-    |-- packages
-        |-- win // 放置更新包
+```javascript
+|-- .gitignore
+|-- app.js // 微服务
+|-- package.json
+|-- packages
+    |-- win // 放置更新包
+```
 # 2 放置更新文件
 - 需将与 node-server 文件平级文件 exe 文件的 npm run build 打包出来的 exe-dist 文件夹里面以下文件放置到 /packages/win内
 ```javascript
