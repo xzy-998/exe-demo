@@ -9,6 +9,14 @@
 ```
 # 2 放置更新文件
 - 需将与 node-server 文件平级文件 exe 文件的 npm run build 打包出来的 exe-dist 文件夹里面以下文件放置到 /packages/win内
+- 注意: npm run build 需要 先打包vue文件
+```
+cd vue-userList // 注意此时目录为 exe/vue-userList
+npm run build2
+// 会生成vue-dist文件，此时再去exe目录执行 
+npm run build
+```
+
 ```javascript
 builder-debug.yml
 builder-effective-config.yaml
