@@ -13,5 +13,10 @@
     "oneClick": false,
     "perMachine": true,
     "allowToChangeInstallationDirectory": true
+  },
+  "publish": {
+    "provider": "generic",
+    "updaterCacheDirName": "dev-updater",
+    "url": "http://localhost:8091/packages/win/"
   }
 }

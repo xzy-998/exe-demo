@@ -3,6 +3,7 @@ const { app, Menu, BrowserWindow } = require('electron')
 const path = require('path')
 const os = require('os');
 const { template } = require('./menuConfig');
+const { autoUpdateApp } = require('./auto-update')
 
 // 外置窗口配置模块 --
 let mainWindow
@@ -60,6 +61,16 @@ function createWindow () {
 app.whenReady().then(async () => {
   // 创建窗口
   createWindow()
+
+  // 开发环境测试自动更新使用
+  //   if (!app.isPackaged) { 
+  //     Object.defineProperty(app, 'isPackaged', { 
+  //         get: () => true, 
+  //     }); 
+  // }
+
+  // 自动更新
+  autoUpdateApp(mainWindow)
   // 导出窗口事件
   module.exports = {
     mainWindow

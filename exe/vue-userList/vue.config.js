@@ -101,7 +101,7 @@ module.exports = {
     hotOnly: false,
     // http 代理配置
     before: (app) => { },
-     proxy: {
+    proxy: {
       '/api': {
         target: 'http://localhost:8089', // 要代理的目标地址
         changeOrigin: true, // 是否跨域
@@ -109,10 +109,10 @@ module.exports = {
         //  http://www.baidu.com/user  想要这种
         //  http://www.baidu.com/api/user  下面是目前的
         // pathRewrite: {
-          '^/api': '' // 相当于将跨域代理之后的地址进行再次替换 就可以将 /api去掉
+        '^/api': '' // 相当于将跨域代理之后的地址进行再次替换 就可以将 /api去掉
         // }
       }
-    } 
+    }
   },
   // 第三方插件配置
   pluginOptions: {

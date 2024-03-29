@@ -3,6 +3,7 @@ const { mainWindow } = require('./main')
 const { ipcMain } = require('electron/main')
 const path = require('path')
 const { execFile } = require('child_process');
+const { downloadUpdate, checkForUpdates } = require('./auto-update')
 
 let tray = null; // 最小化到系统托盘
 let iconInterval = null; // 图标闪动定时器
@@ -111,4 +112,14 @@ ipcMain.on('reveiveMessaged', (ev, val) => {
   tray.setImage(path.join(__dirname, './icon/icon.jpg'));
   clearInterval(iconInterval)
   iconInterval = null
+})
+
+// 通知应用检查是否有更新
+ipcMain.on('checkForUpdates', (ev, val) => {
+  checkForUpdates()
+})
+
+// 通知应用更新
+ipcMain.on('notifyUpdate', (ev, val) => {
+  downloadUpdate()
 })

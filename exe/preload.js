@@ -45,3 +45,8 @@ contextBridge.exposeInMainWorld('versions', {
     ipcRenderer.send('reveiveMessaged')
   },
 })
+
+// 向渲染进程暴漏 ipcRenderer 方法 - 会导致渲染进程拥有完全访问主进程API的权限
+contextBridge.exposeInMainWorld('ipcRenderer', {
+  ipcRenderer: ipcRenderer
+});
