@@ -27,6 +27,14 @@ npm config set electron_mirror=https://registry.npmmirror.com/-/binary/electron/
 npm config set ELECTRON_MIRROR=https://registry.npmmirror.com/-/binary/electron/
 ```
 
+- 如果此时下载包还存在问题，特别是 exe 文件夹的 electron 应用，可能下载electron包会存在问题，此时，推荐使用 cnpm
+
+```javascript
+npm install -g cnpm@7.1.0 --registry=http://registry.npmmirror.com   // 全局安装 cnpm  使用cnpm install 进行依赖包的下载（下载前记得删除掉原本的 node_modules）
+```
+
+
+
 # 1 文件描述
 
 - **exe 为开发文件 -- 此文件本文档不再描述，里面有对应文档说明。**
