@@ -1,17 +1,17 @@
 {
-  "appId": "exe-dome.example.myapp",
-  "productName": "exe-dist",
+  "appId": "exe-dome.example.myapp", // 应用程序的唯一标识符,通常采用反向域名的形式
+  "productName": "exe-dist", // 应用程序的产品名称
   "directories": {
-    "output": "exe-dist" 
+    "output": "exe-dist" // 指定输出目录的名称
   },
   "win": {
-    "target": "nsis",
-    "icon": "./icon/icon.jpg",
-    "artifactName": "${productName} Setup ${version}.${ext}"
+    "target": "nsis", // 指定打包的目标格式为 NSIS 安装程序
+    "icon": "./icon/icon.jpg", // 指定应用程序的图标文件路径
+    "artifactName": "${productName} Setup ${version}.${ext}" // 指定安装程序文件的命名格式
   },
   "nsis": {
-    "oneClick": false,
-    "perMachine": true,
-    "allowToChangeInstallationDirectory": true
+    "oneClick": false, // 使用标准安装程序
+    "perMachine": true, // 允许全局安装
+    "allowToChangeInstallationDirectory": true // 允许用户修改安装目录
   }
 }
