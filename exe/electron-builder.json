@@ -1,22 +1,29 @@
 {
-  "appId": "exe-dome.example.myapp",
-  "productName": "exe-dist",
+  "appId": "exe-dome.example.myapp", // 应用程序的唯一标识符,通常采用反向域名的形式
+  "productName": "exe-dist", // 应用程序的产品名称
   "directories": {
-    "output": "exe-dist" 
+    "output": "exe-dist" // 指定输出目录的名称
   },
   "win": {
-    "target": "nsis",
-    "icon": "./icon/icon.jpg",
-    "artifactName": "${productName} Setup ${version}.${ext}"
+    "target": "nsis", // 指定打包的目标格式为 NSIS 安装程序
+    "icon": "./icon/icon.jpg", // 指定应用程序的图标文件路径
+    "artifactName": "${productName} Setup ${version}.${ext}" // 指定安装程序文件的命名格式
   },
   "nsis": {
-    "oneClick": false,
-    "perMachine": true,
-    "allowToChangeInstallationDirectory": true
+    "oneClick": false, // 使用标准安装程序
+    "perMachine": true, // 允许全局安装
+    "allowToChangeInstallationDirectory": true // 允许用户修改安装目录
   },
   "publish": {
-    "provider": "generic",
+    // github: 使用 GitHub Releases 作为更新源。
+    // gitlab: 使用 GitLab Releases 作为更新源。
+    // s3: 使用 Amazon S3 或兼容 S3 的存储作为更新源。
+    // spaces: 使用 DigitalOcean Spaces 作为更新源。
+    // generic: 使用一个通用的 HTTP 服务器作为更新源。这时，需要手动上传更新文件到你指定的服务器，并确保访问 URL 正确。
+    "provider": "generic", 
+    // 更新缓存目录的名称 -- 开发环境生效
     "updaterCacheDirName": "dev-updater",
+     // 自动更新服务 文件存放地址
     "url": "http://localhost:8091/packages/win/"
   }
 }
