@@ -41,8 +41,13 @@ npm install -g cnpm@7.1.0 --registry=http://registry.npmmirror.com   // 全局�
 - **UnitySetupSkinNSIS-demo1  为美化打包流程的文件（含i18n）-- 下面有专门的说明**
 - **Niuniu_NSIS_SetupSkin-demo2 为美化打包流程的文件（不含i18n）-- 下面有专门的说明**
 - **electron-quick-start 为基础模板**
+- **node-server electron自动更新所需的微服务** 
 
 #  2 UnitySetupSkinNSIS-demo1文件 （有i18n选项）
+
+- `FilesToInstall 文件如果不存在的话，就自己创建！！！`
+- `Output文件如果不存在的话，就自己创建！！！`
+- **特别注意：以上两个文件必须存在！！！否则不会输出美化后的安装包。**
 
 ### 2.1 打包exe安装程序 
 
@@ -61,6 +66,10 @@ npm install -g cnpm@7.1.0 --registry=http://registry.npmmirror.com   // 全局�
 # 3 UnitySetupSkinNSIS-demo2文件（无i18n选项）
 
 ### 3.1 打包exe安装程序
+
+- `FilesToInstall 文件如果不存在的话，就自己创建！！！`
+- `Output文件如果不存在的话，就自己创建！！！`
+- **特别注意：以上两个文件必须存在！！！否则不会输出美化后的安装包。**
 
 **声明来源：https://www.cnblogs.com/caoxiaokang/p/12581583.html**
 
