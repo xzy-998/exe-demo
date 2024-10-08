@@ -45,6 +45,8 @@ npm install -g cnpm@7.1.0 --registry=http://registry.npmmirror.com   // 全局�
 
 #  2 UnitySetupSkinNSIS-demo1文件 （有i18n选项）
 
+- `FilesToInstall 文件如果不存在的话，就自己创建！！！`
+
 ### 2.1 打包exe安装程序 
 
 **声明来源：https://blog.csdn.net/qq_43915356/article/details/130813351**
