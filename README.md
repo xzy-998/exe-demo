@@ -65,6 +65,8 @@ npm install -g cnpm@7.1.0 --registry=http://registry.npmmirror.com   // 全局�
 
 ### 3.1 打包exe安装程序
 
+- `FilesToInstall 文件如果不存在的话，就自己创建！！！`
+
 **声明来源：https://www.cnblogs.com/caoxiaokang/p/12581583.html**
 
 **文章会详细说明文件各配置项 -- 以下只描述注意事项**
