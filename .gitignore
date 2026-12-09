@@ -1,0 +1,3 @@
+# 安装包载荷目录（Electron 运行时副本），体积过大不入库
+UnitySetupSkinNSIS-demo1/FilesToInstall/
+UnitySetupSkinNSIS-demo2/FilesToInstall/
