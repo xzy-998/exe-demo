@@ -63,6 +63,9 @@ npm run start
  // electron-packager 输出 out-dist，解压即用；配合下方"绿色模式"，整个目录拷走数据也跟着走
  ```
  ##### 注意：每次打包前，把原本的打包文件 `exe-dist` / `exe-dist-mac` 删除再打包，切记！！！
+ ### 2.4 打包默认标题栏颜色（可选）
+ - **在 exe 的 `package.json` 中配置 `"headerColor": "#409EFF"`（支持 hex / rgb 字面量），打包时 `build:prepare` 会把它注入页面作为标题栏默认底色，构建完成自动还原源码；留空或不合法时使用默认粉色**
+ - **应用内的选择只影响当前用户（localStorage 持久化），打包配置影响的是新装用户看到的默认颜色**
  # 3 主目录文件介绍 - 只讲主要文件
   ### 1. electron 有关文件
 
@@ -159,6 +162,6 @@ url: "http://localhost:8091/packages/win/" // 自动更新文件存放地址 - �
  // origin  -> https://gitee.com/kuxiao-smile/exe-demo.git（主仓）
  // github -> https://github.com/xzy-998/exe-demo.git（镜像）
  ```
- - **推送方法：`git push origin <分支>` 同步 Gitee，`git push github <分支>` 同步 GitHub；两边历史保持一致**
+ - **在仓库根目录用脚本统一推送：`npm run push:all` 推全部分支，`npm run push:master_43.3.0` 等命令推指定分支（scripts/push-all.mjs，本地 master 映射为 GitHub 的 main）**
  - **国内网络推送 GitHub 缓慢或中断时，可走本地代理：`git -c http.proxy=http://127.0.0.1:7897 push github <分支>`**
  - **注意：GitHub 侧历史经过过大文件清理重写（提交 SHA 与旧历史不同），首次同步 Gitee 使用了强推对齐；此后正常推送即可，不要再混用旧 SHA**

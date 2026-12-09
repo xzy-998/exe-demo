@@ -1,3 +1,6 @@
 # 安装包载荷目录（Electron 运行时副本），体积过大不入库
 UnitySetupSkinNSIS-demo1/FilesToInstall/
 UnitySetupSkinNSIS-demo2/FilesToInstall/
+
+# Claude 会话的本地工作区与 worktree，不提交 Git
+/.claude/

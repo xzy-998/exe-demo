@@ -1,0 +1,21 @@
+{
+  "name": "exe-demo-workspace",
+  "version": "1.0.3",
+  "private": true,
+  "description": "exe-demo 仓库级脚本入口：双仓库推送等",
+  "scripts": {
+    "push:all": "node scripts/push-all.mjs",
+    "push:master": "node scripts/push-all.mjs master",
+    "push:master_copy": "node scripts/push-all.mjs master_copy",
+    "push:master_43.3.0": "node scripts/push-all.mjs master_43.3.0"
+  },
+  "scriptDescriptions": {
+    "push:all": "推送所有分支和标签到 Gitee（origin）与 GitHub（github），本地 master 映射为 GitHub 的 main",
+    "push:master": "只推送 master 到两个远程仓库",
+    "push:master_copy": "只推送 master_copy 到两个远程仓库",
+    "push:master_43.3.0": "只推送 master_43.3.0 到两个远程仓库"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
