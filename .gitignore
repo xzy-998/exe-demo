@@ -4,3 +4,9 @@ UnitySetupSkinNSIS-demo2/FilesToInstall/
 
 # Claude 会话的本地工作区与 worktree，不提交 Git
 /.claude/
+
+# 美化包编译产物与 Word 锁文件
+UnitySetupSkinNSIS-demo1/Output/
+UnitySetupSkinNSIS-demo2/Output/
+UnitySetupSkinNSIS-demo1/~$*
+UnitySetupSkinNSIS-demo2/~$*
