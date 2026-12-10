@@ -1,71 +1,34 @@
 const path = require('path')
-const UglifyJsPlugin = require('uglifyjs-webpack-plugin')
-// 图形化打包信息 上线删掉
-const BundleAnalyzerPlugin = require('webpack-bundle-analyzer').BundleAnalyzerPlugin
+const { assertAllowedPort } = require('../../scripts/port-policy')
+
+const devServerPort = 8001
+assertAllowedPort(devServerPort, 'vue-userList 开发服务')
+
 module.exports = {
-  // 部署应用包时的基本 URL,用法和 webpack 本身的 output.publicPath 一致
+  // 部署应用包时的基本 URL，保证 Electron 本地文件可以加载资源。
   publicPath: './',
-  // 输出文件目录
+  // Vue CLI 构建输出目录。
   outputDir: 'dist',
-  // eslint-loader 是否在保存的时候检查
+  // 保存文件时不执行 ESLint 检查。
   lintOnSave: false,
-  // 是否使用包含运行时编译器的 Vue 构建版本
+  // 不使用包含运行时编译器的 Vue 构建版本。
   runtimeCompiler: false,
-  // 生产环境是否生成 sourceMap 文件
+  // 生产环境不生成 sourceMap，减少发布文件体积。
   productionSourceMap: false,
-  // 生成的 HTML 中的 <link rel="stylesheet"> 和 <script> 标签上启用 Subresource Integrity (SRI)
+  // 不为 HTML 中的静态资源启用 SRI。
   integrity: false,
-  // webpack相关配置
+  // webpack 扩展配置。
   chainWebpack: (config) => {
-    // 入口文件
-    config.entry.app = ['babel-polyfill', './src/main.js']
-    // element-ui自动就挂载在Vue上了，这里不需要写它，在入口文件main.js中也不用再vue.use了
-    config.externals = {
-      vue: 'Vue',
-      vuex: 'vuex',
-      'vue-router': 'VueRouter'
-    }
-    // 删除console插件
-    const plugins = [
-      new UglifyJsPlugin({
-        uglifyOptions: {
-          compress: {
-            warnings: false,
-            drop_console: true,
-            drop_debugger: true
-          },
-          output: {
-            // 去掉注释内容
-            comments: true
-          }
-        },
-        sourceMap: false,
-        parallel: true
-      })
-    ]
-    // 只有打包生产环境才需要将console删除
-    if (process.env.VUE_APP_build_type == 'production') {
-      config.plugins = [...config.plugins, ...plugins]
-    }
+    // 使用 Vue CLI 的 runtime-only 构建，并保留项目源码别名。
     config.resolve.alias
-      .set('vue$', 'vue/dist/vue.esm.js')
       .set('@', path.resolve(__dirname, './src'))
-    // 开启图片压缩
-    // config.module.rule('images')
-    //   .test(/\.(png|jpe?g|gif)(\?.*)?$/)
-    //   .use('image-webpack-loader')
-    //   .loader('image-webpack-loader')
-    //   .options({ bypassOnDebug: true })
-    // //   // 使用图形化打包工具 上线删掉
-    // // config.plugin('webpack-bundle-analyzer').use(BundleAnalyzerPlugin)
-    // // 移除prefetch插件，避免加载多余的资源
-    // config.plugins.delete('prefetch')
-    // // 移除 preload 插件，避免加载多余的资源
-    // config.plugins.delete('preload')
+    // 减少启动阶段提前读取的异步页面资源。
+    config.plugins.delete('prefetch')
+    config.plugins.delete('preload')
   },
   configureWebpack: (config) => {
     if (process.env.NODE_ENV === 'production') {
-      // 生产环境
+      // 生产构建使用 webpack production 模式。
       config.mode = 'production'
       /* // 打包文件大小配置
       config.performance = {
@@ -73,33 +36,31 @@ module.exports = {
         maxAssetSize: 30000000
       } */
     } else {
-      // 开发环境
+      // 开发构建使用 webpack development 模式。
       config.mode = 'development'
     }
   },
-  // css相关配置
+  // CSS 提取、sourceMap 和 CSS Modules 配置。
   css: {
-    // 是否分离css（插件ExtractTextPlugin）
+    // 将 CSS 提取为独立文件。
     extract: true,
-    // 是否开启 CSS source maps
+    // 不生成 CSS sourceMap。
     sourceMap: false,
-    // css预设器配置项
-    loaderOptions: {},
-    // 是否启用 CSS modules for all css / pre-processor files.
-    modules: false
+    // CSS 预处理器额外配置。
+    loaderOptions: {}
   },
-  // 是否使用 thread-loader
+  // CPU 多核时启用 thread-loader，提高旧页面构建速度。
   parallel: require('os').cpus().length > 1,
-  // PWA 插件相关配置
+  // PWA 插件配置，当前项目不启用额外选项。
   pwa: {},
-  // webpack-dev-server 相关配置
+  // 旧版 Vue 页面开发服务器配置。
   devServer: {
     open: true,
     host: 'localhost',
-    port: 8001,
+    port: devServerPort,
     https: false,
     hotOnly: false,
-    // http 代理配置
+    // 将旧页面 API 请求代理到本地后端服务。
     before: (app) => { },
     proxy: {
       '/api': {
@@ -114,7 +75,7 @@ module.exports = {
       }
     }
   },
-  // 第三方插件配置
+  // Vue CLI 第三方插件配置。
   pluginOptions: {
 
   }

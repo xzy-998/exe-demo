@@ -24,6 +24,11 @@ export default {
       })();
     };
 
+    function notifyRendererReady() {
+      if (window.versions && typeof window.versions.notifyRendererReady === "function") {
+        window.versions.notifyRendererReady();
+      }
+    }
     function setScale() {
       let designWidth = 1920; //设计稿的宽度，根据实际项目调整
       let designHeight = document.documentElement.clientHeight; //设计稿的高度，根据实际项目调整
@@ -42,6 +47,13 @@ export default {
       }
     }
     setScale();
+    this.$nextTick(() => {
+      if (typeof requestAnimationFrame === "function") {
+        requestAnimationFrame(() => requestAnimationFrame(notifyRendererReady));
+        return;
+      }
+      notifyRendererReady();
+    });
   },
 };
 </script>

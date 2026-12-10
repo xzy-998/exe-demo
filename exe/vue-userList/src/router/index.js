@@ -3,11 +3,12 @@ import VueRouter from 'vue-router'
 import { getItem } from '@/utils/token'
 import userssionRouter from './components/userssion'
 import shopRouter from './components/shop'
+import Login from '@/views/login'
 Vue.use(VueRouter)
 
 const routes = [
   { path: '/', redirect: '/login' },
-  { path: '/login', name: 'login', component: () => import("@/views/login"), },
+  { path: '/login', name: 'login', component: Login },
   { path: '/404', name: 'error', component: () => import('@/404.vue') },
   { path: '/home', redirect: '/shopList' },
   { path: '/home', name: 'home', component: () => import("@/views/home") },]
@@ -19,7 +20,7 @@ const routerList = [
 ]
 const router = new VueRouter({
   // 此处注释开发模式下别解开注释
-  // mode: 'history',
+  // mode: 'hash',
   // base: '/hr/', // 配置项目的基础地址
   scrollBehavior: () => ({ y: 0 }), // 管理滚动行为 如果出现滚动 切换就让 让页面回到顶部
   routes: [...routes, ...routerList]

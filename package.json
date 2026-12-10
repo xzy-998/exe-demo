@@ -4,12 +4,18 @@
   "private": true,
   "description": "exe-demo 仓库级脚本入口：双仓库推送等",
   "scripts": {
+    "install:all": "npm --prefix exe install && npm --prefix exe/vue3-frontend install && npm --prefix exe/vue-userList install",
+    "electron:ui": "npm --prefix exe run ui --",
+    "electron": "npm --prefix exe run electron --",
     "push:all": "node scripts/push-all.mjs",
     "push:master": "node scripts/push-all.mjs master",
     "push:master_copy": "node scripts/push-all.mjs master_copy",
     "push:master_43.3.0": "node scripts/push-all.mjs master_43.3.0"
   },
   "scriptDescriptions": {
+    "install:all": "依次安装 exe 主工程、vue3-frontend 和 vue-userList 的全部依赖，任一步失败即停止",
+    "electron:ui": "一键启动工作台前端和 Electron 窗口，缺少依赖时自动安装",
+    "electron": "无参数时自动启动主 Vue 前端并检测实际地址；传入前端地址时直接连接且不启动前端",
     "push:all": "推送所有分支和标签到 Gitee（origin）与 GitHub（github），本地 master 映射为 GitHub 的 main",
     "push:master": "只推送 master 到两个远程仓库",
     "push:master_copy": "只推送 master_copy 到两个远程仓库",

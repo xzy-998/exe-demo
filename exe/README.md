@@ -1,167 +1,365 @@
-- 一切均已内置好，只想体验，直接去看第4步即可
-- electron 相关代码已与 `langchain-next-demo` 仓库 `apps/electron/vue-userList/electron`（代码注入区域）同步：模块化的主进程、启动反馈页、桌面协议加载本地页面、窗口安全校验和全新自动更新。
+# Electron 可视化界面：第一次怎么用
 
-# 0 文件目录
-```javascript
-|-- .gitignore
-|-- main.js // 主进程：窗口/启动反馈页/托盘/桌面协议/绿色模式数据根
-|-- preload.js // 预加载脚本 - 通过 contextBridge 暴露固定接口（window.versions / window.electronApi）
-|-- auto-update.js // 自动更新模块：检查/下载/安装、进度推送、本地更新目录
-|-- update-config.js // 更新地址解析：读取打包写入的 app-update.yml（JSON/YAML 兼容）
-|-- update-channel.js // 更新通道与灰度发布（安装标识 + rollout 百分比）
-|-- update-error.js // 更新错误统一转成用户可读的提示
-|-- update-feed.js // 本地更新：目录探测、本地 HTTP 更新服务
-|-- desktop-security.js // 窗口与 IPC 来源安全校验（可信页面、可信主框架）
-|-- desktop-protocol.js // desktop:// 协议：本地静态页面 + /api 反向代理
-|-- notification-identity.js // Windows 通知身份（AppUserModelID、通知名称、快捷方式）
-|-- after-pack.js // 打包后钩子：写入 Electron Fuse、裁剪非目标平台文件
-|-- windows-icon.js / mac-icon.js // ICO / ICNS 校验与多尺寸图标生成
-|-- ensure-windows-icon.js / ensure-mac-icon.js // 打包前图标保障命令（npm run ensure:win-icon / ensure:mac-icon）
-|-- pack-app.js // 构建入口：按平台调用 electron-builder 并分离输出目录
-|-- dev-update.yml // 开发环境联调更新服务的参考配置
-|-- electron-builder.json // 自定义安装方式，打包配置文件
-|-- package.json / package-lock.json
-|-- index.html / renderer.js / styles.css // electron-quick-start 模板原始文件（当前未使用，不进入安装包）
-|-- LICENSE.md / README.md
-|-- 微信多开.bat // 随安装包放入 resources，由页面"通知"旁按钮触发
-|-- vue-userList // Vue2 页面源码（header.vue 与主进程通讯）
-|-- vue-dist // 页面构建产物（npm run build2 输出）
-|-- icon // icon.ico / icon.icns（缺失或损坏时可自动重新生成）/ icon.jpg / xxx.png
+按日常流程操作请看 [操作说明](操作说明.md)；了解各个文件职责和修改方法请看 [开发维护指南](开发维护指南.md)。
+
+这个工具帮你把 Vue 业务项目打成 **Windows 安装包**（`.exe`），需要时生成可部署到自有 HTTP(S) 服务的更新文件。
+第一次不要一上来接自己的项目。请用仓库里的示例 `vue-userList` 先走通一遍：能打开工具 → 能选出项目 → 能打出安装包 → 能装上并打开。
+
+更细的接入说明（标题栏、自动更新、自己改主进程）见 [ELECTRON_GUIDE.md](ELECTRON_GUIDE.md)。那份是给已经打通过的人看的。
+
+---
+
+## 你打开后会看到什么
+
+窗口分成四块：
+
+| 位置 | 用来做什么 |
+| --- | --- |
+| 最上方标题栏 | 当前项目名、任务是否在跑。`Ctrl+K` 可搜命令。 |
+| 左侧栏 | 选项目、选 Win / macOS / Linux，再点功能页。 |
+| 中间 | 当前功能的操作区。 |
+| 底部 | 终端和构建日志。打包、发布时盯这里。 |
+
+左侧功能可以先只记这几个：
+
+1. **环境体检**：电脑缺不缺 Node、Git、NSIS。
+2. **构建与打包**：改安装界面，点「生成安装包」。
+3. **一键流水线**：懒得逐步点时，一次跑完体检到校验。
+4. **产物中心**：看打出来的 `.exe`、签名、`latest.yml`。
+5. **项目设置**：管理当前工作区的构建、签名和更新配置。
+
+第一次请用 **Electron 窗口**，不要只用浏览器里的预览页。浏览器能看见界面，但不能选文件夹、不能打包、不能发布。
+
+---
+
+## 第 1 步：准备电脑
+
+请在 **Windows** 上做（打 Windows 安装包必须在 Windows）。
+
+需要：
+
+- Node.js **22.12** 或更高
+- npm（已装 `cnpm` 也可以，下面命令把 `npm` 换成 `cnpm` 即可）
+- 能访问外网更好；公司网无法下载依赖时，先确认 Windows 系统代理可用
+
+仓库里已经带了 NSIS 编译器和 7-Zip，一般不用再单独装 NSIS。
+
+---
+
+## 第 2 步：安装依赖
+
+打开 PowerShell，进入仓库根目录：
+
+```powershell
+cd "<你的仓库目录>"
+
+npm --prefix apps/electron install
+npm --prefix apps/electron/vue3-frontend install
+npm --prefix apps/electron/vue-userList install
 ```
 
-# 1 模板来源与启动命令
-### 1.1 模板来源
-``` javascript
-git clone https://github.com/electron/electron-quick-start
+这三步分别安装：可视化工具本身、配置页面、示例业务项目。
+
+---
+
+## 第 3 步：打开工具
+
+任选一种：
+
+- 资源管理器里双击仓库根目录的 `打开可视化界面.bat`
+- 或在仓库根目录执行：
+
+```powershell
+npm run electron:ui
 ```
-### 1.2 启动命令
-``` javascript
-// 先把页面构建到 vue-dist（新窗口加载的就是 vue-dist，不再依赖 dev server）
-cd vue-userList
-npm run build2
-// 回到本目录启动 electron
-cd ..
-npm run start
+
+双击 bat 或执行 `ui` 时，若 `apps/electron`、配置页面或示例项目还没有 `node_modules`，会自动 `npm install`；已经装过则直接打开窗口。需要强制重装时再用：
+
+```powershell
+npm --prefix apps/electron run ui:setup
 ```
-- 想边改页面边看效果时，仍可在 `vue-userList` 里 `npm run serve`（端口 8001），但 Electron 窗口固定加载 `vue-dist`，需重新 `build2` 后重启 `npm run start`。
 
-# 2 打包
- ### 2.1 一键构建 Windows 安装包（NSIS）
- ``` javascript
- npm run build:win
- // 流程：构建页面 -> 保障 icon.ico -> electron-builder 输出到 exe-dist
- ```
- ### 2.2 构建 macOS DMG（需在 macOS 上执行）
- ``` javascript
- npm run build:mac
- // 流程：构建页面 -> 保障 icon.icns -> electron-builder 输出到 exe-dist-mac
- // 没有 Mac 时：仓库自带 .github/workflows/build-mac.yml，镜像到 GitHub 后手动触发或推 v* 标签，用免费 macOS 节点构建
- ```
- ### 2.3 免安装目录版（绿色目录）
- ``` javascript
- npm run package
- // electron-packager 输出 out-dist，解压即用；配合下方"绿色模式"，整个目录拷走数据也跟着走
- ```
- ##### 注意：每次打包前，把原本的打包文件 `exe-dist` / `exe-dist-mac` 删除再打包，切记！！！
- ### 2.4 打包默认标题栏颜色（可选）
- - **在 exe 的 `package.json` 中配置 `"headerColor": "#409EFF"`（支持 hex / rgb 字面量），打包时 `build:prepare` 会把它注入页面作为标题栏默认底色，构建完成自动还原源码；留空或不合法时使用默认粉色**
- - **应用内的选择只影响当前用户（localStorage 持久化），打包配置影响的是新装用户看到的默认颜色**
- # 3 主目录文件介绍 - 只讲主要文件
-  ### 1. electron 有关文件
+成功后会出现标题为「Electron 可视化界面」的桌面窗口。  
+第一次会弹出三步引导，可以跟着点，也可以点「跳过」，然后按本文从第 4 步做。
 
-  ``` javascript
-  vue-dist // 渲染程序打包文件（窗口通过 desktop:// 协议加载它）
-  exe-dist // Windows NSIS 安装包输出目录
-  exe-dist-mac / exe-dist-linux // mac / linux 构建独立输出目录
-  main.js // 主进程入口（窗口、启动反馈页、托盘、绿色模式数据根）
-  preload.js // 通过 contextBridge 暴露 window.versions 与 window.electronApi
-  auto-update.js + update-*.js // 自动更新全家桶（检查/下载/安装/本地更新服务）
-  desktop-security.js / desktop-protocol.js // 页面加载安全校验与本地页面协议
-  electron-builder.json // 打包配置文件
-  pack-app.js / after-pack.js // 构建入口与打包后处理
-  ```
+标题栏如果显示「浏览器预览」，说明你打开的不是 Electron 窗口，请关掉浏览器，改用上面的命令。
 
-  ### 2. Vue 文件 vue-userList
+---
 
-  ``` javascript
-  /src/header.vue // 与主进程通讯：窗口控制、消息提醒、更新弹窗（进度条/版本对比/立即安装）
-  /src/App.vue // 页面内容就绪后调用 window.versions.notifyRendererReady() 切换启动反馈页
-  ```
-  # 4 如何把自己的项目加入此框架，并转换成exe ?（牵涉Vue皆可参考vue-userList）
-  ### 4.1 将自己Vue项目的 `package.json` 文件中的`scripts`加入自定义打包代码
+## 第 4 步：选择示例项目
 
-  ##### 4.1.1 修改打包配置
-  ``` javascript
-  "build2": "node --openssl-legacy-provider ./node_modules/@vue/cli-service/bin/vue-cli-service.js build --dest ../vue-dist"
-  // 新版 Node(17+) 运行旧版 webpack 必须带 --openssl-legacy-provider，指定打包文件生成位置
-  ```
-  ### 4.2 添加与主进程建立通信文件
-  - 1 取出`vue-userList/src/header.vue` 文件
-  - 2 在`App.vue`文件引入，并在 mounted 里调用 `window.versions.notifyRendererReady()`（参考现有 App.vue），用于启动反馈页切换
-  ### 4.3 替换渲染进程文件，修改主进程文件
-  ##### 1 将vue-userList 删除，换成自己的Vue文件
-  ##### 2 修改主进程`package.json`文件
- ``` javascript
- "apiOrigin": "http://localhost:8089"
- // 桌面协议会把页面里的 /api 请求反向代理到该地址；留空则不代理
- ```
-  # 5 自动更新功能
-   ## 5.1 启动自动更新微服务
-   - **启动与 exe (本文件) 平级目录的 node-server 文件， node-server 文件内有专门的使用文档，请按文档说明进行配置**
-   ## 5.2 打包版的更新地址
-   - **electron-builder.json 的 `publish` 会写入安装包内的 `resources/app-update.yml`，应用启动后按该地址检查 `latest.yml` 并下载更新**
-   - **也可用环境变量 `ELECTRON_UPDATE_FEED_URL` 临时覆盖更新地址**
-   - **版本由 package.json 中的 version 属性控制，只有高于当前版本才提示更新**
-   ## 5.3 通过配置，使开发环境支持自动更新
-   - **开发环境原则上是不支持自动更新的，可通过以下配置使其支持：**
-```javascript
-// 1. 把 dev-update.yml 的内容另存为 exe 根目录下的 app-update.yml（启动时优径读取应用内该文件）
-provider: generic
-updaterCacheDirName: dev-updater // 下载的安装包存放路径
-url: "http://localhost:8091/packages/win/" // 自动更新文件存放地址 - 具体请看 node-server 文件文档
+打开后会自动带出示例项目 **vue-userList**，以及本机记住且目录仍存在的项目，不会再扫描整个仓库。选择过的项目目录写在 `apps/electron/workspace-selection.json`，这个文件不提交 Git；目录被删掉后，下次打开会从记录里去掉。
+
+1. 看左侧「项目工作区」下拉框，确认已选中 **vue-userList** 或上次选中的项目。
+2. 要接自己的项目：点「添加项目」，选带 `package.json` 的项目根目录。也可以把文件夹拖进窗口。
+3. 点刷新只会重新识别当前列表里的项目，并清掉已经不存在的记录。确认名称、框架、构建命令看起来合理。
+
+注意：要选项目根目录，不要选 `src`、`dist`、`electron` 这些子目录。
+
+识别错了，点下拉框旁边的刷新图标重新识别。刷新只会更新构建相关信息，你改过的产品名称、皮肤、背景图会保留。
+
+左侧「目标平台」第一次请保持 **Win**。在 Windows 上选 macOS / Linux 只能看配置，不能真正打出那两个系统的安装包。
+
+---
+
+## 第 5 步：先做环境体检
+
+左侧点 **环境体检**，再点「开始体检」或「重新体检」。
+
+看每一项：
+
+- **正常**：可以继续
+- **警告**：能继续，但发布或终端可能受影响（例如没装 Git）
+- **阻断**：必须先处理。有「一键修复」的项可以直接点
+
+常见阻断：Node / npm 不在 PATH、找不到内置 NSIS、`apps/electron` 依赖没装完。  
+有证书要签名时，体检里还会看有没有 `signtool`。
+
+---
+
+## 第 6 步：填写安装界面（可先用默认值）
+
+左侧点 **构建与打包**。
+
+中间是安装包配置和预览，右侧是「生成资源 / 生成安装包」。
+
+第一次可以几乎不改，直接用默认皮肤打出包，证明流程通。若要改，按这个顺序：
+
+1. 顶部 **Demo 1** 或 **Demo 2**：两套安装皮肤，切换后预览会变。
+2. **产品名称、产品版本、安装包文件名**：用户能看见的名字。需要给 Windows 7 电脑用时，把「Windows 兼容」改成 Windows 7（可再选 32 位）。这会单独下载 Electron 22，产物在 `win7` 目录，不要和 Windows 10 包混着更新。目标电脑需已安装 KB4474419 和 KB2999226。工作台自己仍然要 Windows 10+。
+3. 版本只用三段，例如 `1.0.1`。不要写成 `1.0.1.0` 或 `1.0.0.1`。输入时会列出本地已有安装包版本，避免填重复。
+4. 发布者、安装目录、默认安装路径、许可协议：按实际产品填；许可正文会自动转成安装程序能显示的 RTF。
+5. 应用图标、安装程序图标、卸载图标：可换 ICO / PNG / JPG。
+6. 四张背景：安装首页、目录页、完成页、卸载页。中间轮播就是真实皮肤预览。
+7. **产物签名策略**：第一次建议「仅提示」。没有证书也能打出包，只是 Windows 可能提示未知发布者。
+8. 若有 `.pfx` / `.p12` 证书：在「代码签名证书」里选文件。**密码不要填在页面上**，放到本机环境变量 `WINDOWS_CERTIFICATE_PASSWORD` 或 `CSC_KEY_PASSWORD`。
+
+这些内容只用于这一次打包，不会自动写成业务仓库里的配置文件。若同一套品牌要在多个项目复用，到「项目设置」里导出 / 导入品牌包。
+
+---
+
+## 第 7 步：生成安装包
+
+有两条路，第一次任选一条。
+
+### 办法 A（推荐，少点几下）
+
+左侧打开 **一键流水线**：
+
+- 点 **运行到校验**：体检 → 诊断 → 打包 → 签名 → 校验安装包内容 → 校验产物
+- 更新文件由你部署到自己的 HTTP(S) 服务，工作台不执行仓库上传
+
+失败会停在当前步骤，修好后可「从这里继续」。
+
+### 办法 B（自己逐步点）
+
+仍在 **构建与打包**：
+
+1. 可选：先到左侧 **诊断工具** 跑一遍。出现「阻断」必须先修，否则生成按钮不会真正执行。
+2. 右侧点 **生成安装包**（「生成资源」只导出 `app.7z` 和 `skin.zip`，还不是可安装的 `.exe`）。
+3. 看底部日志和右侧进度。源码没改时，工具可能跳过页面构建、只重打 NSIS，这是正常的。
+4. 成功后会自动跳到 **产物中心**。
+
+安装包和资源统一保存在可视化工作台 `apps/electron/.nsis-output/`，已由工作台 Git 忽略，不会写入被打包的业务项目。每次打包会写入独立时间戳目录，不会覆盖历史安装包：
+
+```text
+apps/electron/.nsis-output/<项目目录名>/win/<打包时间>/<安装包>.exe
+apps/electron/.nsis-output/<项目目录名>/win/<打包时间>/latest.yml
+apps/electron/.nsis-output/<项目目录名>/resources/app.7z
 ```
-```javascript
-// main.js 解开这段代码的注释，让开发环境伪装成已打包
-  if (!app.isPackaged) {
-    Object.defineProperty(app, 'isPackaged', {
-      get: () => true,
-    });
-  }
+
+安装后的工作台会把构建历史和缓存保存到自身用户数据目录，业务项目的源码、版本号和自动声明文件均保持构建前内容。
+
+---
+
+## 第 8 步：在产物中心确认
+
+左侧 **产物中心**（打包成功也会自动进来）。
+
+看这几项：
+
+- 文件名、版本、体积
+- SHA-256（可复制）
+- 签名：没证书时通常是未签名 / 警告；有证书应显示有效
+- `latest.yml` 指向的文件名是否就是这个安装包
+- 若体积比上次大很多，页面会标出来
+
+可以点：
+
+- **打开目录**：资源管理器里定位到这一次的 `.exe`
+- **重新验证**：再算一遍摘要和签名
+- **本地更新演练**：在本机模拟下载 `latest.yml` 和分卷，确认更新文件对得上（不是给用户装一遍）
+- **删除产物**：去掉不需要的历史安装包；独立打包目录会整次删除
+
+读取产物时会有「正在读取产物…」，等它结束再判断有没有包。
+
+---
+
+## 第 9 步：自己安装一次
+
+产物中心里打开目录，双击 `.exe`：
+
+1. 安装皮肤、产品名、背景是否和预览一致
+2. 装完后业务窗口能否打开（示例是 vue-userList）
+3. 标题栏：最小化、最大化、关闭、托盘
+4. 测试更新前，先生成更高版本，并确认更新目录里的 `latest.yml` 和安装包能够访问
+
+生成安装包时不会再启动业务程序。你自己再装一遍，是为了看界面和业务是否正常。
+
+---
+
+## 第 10 步：换成自己的业务项目
+
+示例走通后再做这一步。
+
+1. 左侧「添加项目」，选你的项目根目录（要有 `package.json` 和可执行的 `build` 脚本）。
+2. 页面构建请使用相对资源路径：Vite `base: './'`，Vue CLI `publicPath: './'`；路由建议 hash 模式。
+3. 业务需要提供 Electron 运行文件：
+
+| 文件 | 作用 |
+| --- | --- |
+| `electron/main.js` | 窗口、托盘、IPC |
+| `electron/preload.js` | 给页面用的固定接口 |
+| `electron/auto-update.js` | 自动更新 |
+| `electron/update-config.js` | 各平台更新地址 |
+
+没有这些文件时，诊断会提示。工具在打包时可以临时注入示例运行时，但正式产品请用项目自己的 `electron` 目录。无边框窗口需要自己的标题栏，复制方法见 [ELECTRON_GUIDE.md](ELECTRON_GUIDE.md) 里的 `header.vue`。
+
+4. 回到第 5～9 步，用自己的产品名再打一次包、再装一次。
+
+---
+
+## 第 11 步：自动更新（可选）
+
+生成安装包时在产品信息里自己填写版本号。
+
+- **自动更新地址留空**：走本机本地更新。生成安装包后会把 `latest.yml` 和安装包指到本机本地更新目录，已安装应用从这里检查更新。
+- **填写 http 或 https 目录**：已安装应用会到该地址下载 `latest.yml` 和安装包。请自行把这两个文件放到该目录，可匿名访问。
+
+不再推送 Gitee 发行版。产物中心可以做一次本地更新演练，确认 `latest.yml` 和安装包对得上。
+
+---
+
+## 第 12 步：以后还可以用的功能
+
+| 想做的事 | 去哪里 |
+| --- | --- |
+| 启动示例、装依赖、执行白名单命令 | 命令中心 / 开发与调试 |
+| 看以往构建失败在哪一步 | 构建历史，可从失败步骤重试 |
+| 给 Jenkins 生成脚本 | 项目设置 → 打开 CI 配置 → 预览 → 写入项目。默认关闭，不写入就不会改仓库 |
+| 开发 / 正式两套产品信息切换 | 项目设置 → 构建方案预设 |
+| 同一套皮肤拷到另一个项目 | 项目设置 → 品牌包导出 / 导入 |
+| 清理过期日志 | 项目设置 → 清理过期任务日志 |
+
+命令中心里：当前项目命令在你选的目录执行，工作台自身命令在 `apps/electron` 执行，不会混在一起。装依赖、完整构建、发布会再确认一次。
+
+---
+
+## 三个平台发布差在哪
+
+| 按钮 | 本地目录 | 元数据文件 | 本机没有安装包时 |
+| --- | --- | --- | --- |
+| Windows | `apps/electron/.nsis-output/<项目>/win/` | `latest.yml` | 可按当前代码自动再打一包再发 |
+| macOS | `apps/electron/.nsis-output/<项目>/mac/` | `latest-mac.yml` | 停止，请到 Mac 或 CI 先构建 |
+| Linux | `apps/electron/.nsis-output/<项目>/linux/` | `latest-linux.yml` | 停止，请到 Linux 或 CI 先构建 |
+
+不要把 Windows 的 `.exe` 改名放到 mac / linux 目录里充数。
+
+---
+
+## 卡住了怎么办
+
+### 左侧没有 vue-userList 或自己的项目
+
+1. 点刷新重新识别 vue-userList。
+2. 再点「添加项目」，选项目根目录。
+3. 确认该目录有 `package.json`，并且里面有 `build` 脚本。
+
+### 生成 / 发布按钮是灰的
+
+1. 确认窗口标题栏是「桌面模式」，不是「浏览器预览」。
+2. 左侧已经选中项目。
+3. 目标平台是 Win（打 NSIS 安装包时）。
+4. 没有其他构建或发布正在跑（标题栏会显示任务状态）。
+5. 若刚改过 `main.js` / `preload.js`，关掉工具重新用 `npm --prefix apps/electron run ui` 打开，只刷新页面不够。
+
+### 诊断或体检是阻断
+
+打开对应页面看红色项。优先补：`package.json`、`build` 脚本、`electron` 运行文件、`apps/electron` 的依赖、内置 NSIS。修完点「重新诊断」或「重新体检」。
+
+### 检查更新找不到 latest.yml
+
+先在「构建与打包」生成安装包。未填写自动更新地址时，会使用本机本地更新目录；填写了地址时，把同目录的 `latest.yml` 和安装包放到该地址。
+
+不要把 `latest.yml` 单独拷走。它必须和同目录安装包一致。
+
+### 提示包管理器网络不可用
+
+检查 npm 仓库地址和当前代理。网络体检读取 `npm_config_registry`，未配置时检查 npm 官方仓库。可在 PowerShell 执行：
+
+```powershell
+netsh winhttp show proxy
 ```
-- **此时如果本地版本小于自动更新服务存放的版本就会触发自动更新**
 
-  # 6 数据存储位置（双模式 / 绿色软件）
-- **安装版启动时自动判定，无需配置：**
-  - **绿色模式**：安装目录可写（如用户自选的 `D:\Apps\...`）时，应用数据放在程序旁 `data\`（含更新缓存、页面存储、安装标识），删除文件夹即彻底卸载，整个安装目录拷贝/移动后数据照常使用。
-  - **回退模式**：装在 `C:\Program Files\` 等只读位置时，数据自动退回系统用户数据目录 `%APPDATA%\exe-dist\`。
-  - 切换到绿色模式后的首次启动会把旧位置数据整体搬迁到 `data\`；跨盘搬迁失败时本次沿用旧位置，不会把数据拆成两份。
-  - 开发模式（未打包）不受影响，仍然使用系统用户数据目录。
+工具只把已验证的代理给这一次命令用，不会改你的系统或 Git 全局代理。
 
-  # 7 功能添加项
+### 装好的应用检查更新 404
 
-  - **启动反馈页：先显示本地启动页，页面内容就绪后无缝切换到业务页面**
-  - **消息提醒：点击铃铛触发窗口闪烁 + 系统通知（Windows 通知显示自定义应用名）**
-  - **自动更新全新 UI：header 更新图标红点提示、进度条、版本对比、下载完成后一键安装重启**
-  - **微信多开：安装包把 `微信多开.bat` 放入 resources，页面按钮触发执行**
-  - **如果想在 electron 主进程使用 localstorage 那么使用这个 npm 包即可 https://www.npmjs.com/package/electron-localstorage**
+1. 生成安装包时填写的版本号必须高于当前已安装版本。
+2. 未填写自动更新地址时，确认本机本地更新目录里有 `latest.yml` 和安装包。
+3. 填写了自动更新地址时，该目录必须能匿名下载 `latest.yml` 和同名安装包。
 
- # 8 注意事项
- ### 8.1 localStorage 存储 终端报错问题
- - **如果项目内使用了 localStorage 存储，终端看到以下报错，是因为运行 exe 时的存储源地址与开发时存储的源地址不同导致的 -- 不会影响功能（还是能正常访问到里面的值），这个报错只会在编辑器终端出现。如果觉得不舒服，那就每次切换开发/exe生成时清除掉存储的值即可。**
-   "Request CacheStorage.requestCacheNames failed. {"code":-32602,"message":"Storage key corresponds to invalid origin"}", source: devtools://devtools/bundled/core/protocol_client/protocol_client.js (1)
- ### 8.2 mac 打包签名
- - **未配置 Apple 证书时，GitHub Actions 构建的 DMG 由 electron-builder 自动 ad-hoc 签名，安装时右键打开即可；正式分发需配置 CSC_LINK 等签名环境变量并自行公证**
+---
 
- # 9 仓库约定
- ### 9.1 大文件与安装包不入库
- - **安装包载荷目录（Electron 运行时副本 `UnitySetupSkinNSIS-demo*/FilesToInstall/`）已在 `.gitignore` 中忽略：单文件超过 GitHub 100MB 硬性上限会被直接拒绝（electron.exe 155MB 曾导致推送失败，2026-12-09 已从全部历史清除）**
- - **GitHub 单文件建议小于 50MB；仓库内 `app.7z`（67MB）超出建议值会收到警告，但可正常推送；新增大体积二进制前先确认是否真的需要入库**
- ### 9.2 双远程同步（Gitee 主仓 + GitHub 镜像）
- ``` javascript
- git remote -v
- // origin  -> https://gitee.com/kuxiao-smile/exe-demo.git（主仓）
- // github -> https://github.com/xzy-998/exe-demo.git（镜像）
- ```
- - **在仓库根目录用脚本统一推送：`npm run push:all` 推全部分支，`npm run push:master_43.3.0` 等命令推指定分支（scripts/push-all.mjs，本地 master 映射为 GitHub 的 main）**
- - **国内网络推送 GitHub 缓慢或中断时，可走本地代理：`git -c http.proxy=http://127.0.0.1:7897 push github <分支>`**
- - **注意：GitHub 侧历史经过过大文件清理重写（提交 SHA 与旧历史不同），首次同步 Gitee 使用了强推对齐；此后正常推送即可，不要再混用旧 SHA**
+## 命令备忘
+
+都在仓库根目录执行：
+
+```powershell
+# 一键启动前端并打开可视化工具
+npm run electron:ui
+
+# 启动主 Vue 前端，读取实际地址后打开 Electron
+npm run electron
+
+# 使用自行启动的前端时，填写实际地址
+npm run electron -- http://127.0.0.1:33000/#/chat
+```
+
+根目录只保留这两个入口。依赖准备、浏览器预览和打包等操作优先在工作台执行；命令行专用调用仍保留在 Electron 子项目：
+
+```powershell
+# 只启动工作台前端，供浏览器预览
+npm --prefix apps/electron run web
+
+# 构建当前系统的工作台安装包
+npm --prefix apps/electron run build
+
+# 生成按需安装的 Electron 运行资源包
+npm --prefix apps/electron run resources:pack
+
+# 安装依赖后再打开
+npm --prefix apps/electron run ui:setup
+```
+
+`electron` 不带地址时先启动主 Vue 前端，读取 Vite 输出的实际地址，再打开 Electron；关闭窗口时会结束本次创建的前端。传入完整 HTTP(S) 地址时直接连接，不启动或监听前端服务，也不会在关闭窗口时停止用户已有的前端。浏览器中的页面仍只用于预览。
+
+在 `electron:ui` 打开的工作台中，进入「命令中心」或「开发与调试」→「可视化工作台」，点击「连接前端地址启动 Electron」，输入实际 URL 后点击「启动 Electron」。这个启动项可以与已有开发服务同时运行。开发时直接加载输入地址，生产安装包仍加载本地页面。
+
+连接地址时会自动挂载现有 `header.vue` 对应的 Vue 3 标题栏，支持拖动、通知、最小化到托盘、最小化、最大化及关闭。标题栏在独立视图中运行，前端页面刷新后仍保留；开发地址模式点击更新会提示当前环境不支持安装包更新。注入内容仅保存在 Electron 进程内存中，关闭窗口时销毁，不修改前端源码，也不停止用户自行启动的前端服务。
+
+也可以给 `ui` 带上项目目录名，例如：
+
+```powershell
+npm --prefix apps/electron run ui -- vue-userList
+```
+
+---
+
+## 支持作者
+
+如果这个工具对你有帮助，可以自愿打赏，支持后续维护与功能完善。
+
+| 支付宝 | 微信 |
+| :---: | :---: |
+| <img src="./vue3-frontend/src/assets/donation/alipay-reward.jpg" alt="支付宝打赏二维码" width="300" /> | <img src="./vue3-frontend/src/assets/donation/wechat-reward.jpg" alt="微信打赏二维码" width="300" /> |

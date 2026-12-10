@@ -1,26 +1,25 @@
 {
+  "$comment": "旧版 Vue 2 页面配置：保留历史页面的开发与构建命令。",
   "name": "my_pphone",
-  "version": "0.1.0",
+  "version": "1.0.13",
   "private": true,
   "scripts": {
-    "serve": "vue-cli-service serve",
-    "build": "vue-cli-service build",
-    "build2": "vue-cli-service build --dest ../vue-dist"
+    "serve": "node --openssl-legacy-provider ./node_modules/@vue/cli-service/bin/vue-cli-service.js serve",
+    "build": "node --openssl-legacy-provider ./node_modules/@vue/cli-service/bin/vue-cli-service.js build",
+    "build2": "node --openssl-legacy-provider ./node_modules/@vue/cli-service/bin/vue-cli-service.js build --dest ../vue-dist"
+  },
+  "scriptDescriptions": {
+    "serve": "启动旧版 Vue 2 页面开发服务器",
+    "build": "构建旧版 Vue 2 页面生产文件",
+    "build2": "将旧版 Vue 2 页面构建到 Electron 的 vue-dist 目录"
   },
   "dependencies": {
     "amfe-flexible": "^2.2.1",
     "axios": "^0.21.1",
     "core-js": "^3.6.5",
-    "css": "^3.0.0",
-    "electron": "^29.1.5",
     "element-ui": "^2.15.6",
-    "fs": "0.0.1-security",
-    "image-webpack-loader": "^8.1.0",
-    "postcss": "^8.4.31",
-    "uglifyjs-webpack-plugin": "^2.2.0",
     "vant": "^2.12.21",
     "vue": "^2.6.11",
-    "vue-electron": "^1.0.6",
     "vue-router": "^3.2.0",
     "vuex": "^3.4.0",
     "wangeditor": "^4.7.11"

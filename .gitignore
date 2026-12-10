@@ -1,12 +1,20 @@
 # 安装包载荷目录（Electron 运行时副本），体积过大不入库
-UnitySetupSkinNSIS-demo1/FilesToInstall/
-UnitySetupSkinNSIS-demo2/FilesToInstall/
+exe/UnitySetupSkinNSIS-demo1/FilesToInstall/
+exe/UnitySetupSkinNSIS-demo2/FilesToInstall/
 
 # Claude 会话的本地工作区与 worktree，不提交 Git
 /.claude/
 
 # 美化包编译产物与 Word 锁文件
-UnitySetupSkinNSIS-demo1/Output/
-UnitySetupSkinNSIS-demo2/Output/
-UnitySetupSkinNSIS-demo1/~$*
-UnitySetupSkinNSIS-demo2/~$*
+exe/UnitySetupSkinNSIS-demo1/Output/
+exe/UnitySetupSkinNSIS-demo2/Output/
+exe/UnitySetupSkinNSIS-demo1/~$*
+exe/UnitySetupSkinNSIS-demo2/~$*
+
+# 历史打包产物与目录交换的回退备份
+/exe/exe-dist-linux/
+/.exe-old-backup/
+
+# node-server 运行时产物
+node-server/server.log
+node-server/packages/
